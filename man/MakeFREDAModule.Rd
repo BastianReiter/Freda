@@ -4,7 +4,7 @@
 \alias{MakeFREDAModule}
 \title{MakeFREDAModule}
 \usage{
-MakeFREDAModule(ModuleIdentifier, ExcelFilePath)
+MakeFREDAModule(ModuleIdentifier, ExcelFilePath, AdditionalValueSets = NULL)
 }
 \arguments{
 \item{ModuleIdentifier}{\code{string} - Identifying a module for referencing purposes}

@@ -16,7 +16,10 @@
 #' @param AddIDFeature.IDFeatureName \code{string} - The name of the new ID feature
 #' @param AddIDFeature.OverwriteExistingIDFeature \code{logical} - Whether to overwrite an existing feature with the same name
 #' @param Conversion.IntoCharacter \code{string} - Controls conversion of certain features in data set tables into character type. One of 'None' / 'All' / 'Date'. - Default: 'None'
-#' @param Conversion.DateIntoPOSIXct \code{list} - A list with character vectors containing date formats used in argument 'tryFormats' in function \code{base::as.POSIXct}. List element should be either '.All' for all date features or specific date feature names. - Default: \code{NULL}
+#' @param Conversion.IntoDate \code{list} - A list with character vectors containing date formats used in argument 'tryFormats' in function \code{base::as.Date}. List element should be either '.All' for all date features or specific date feature names. - Default: \code{NULL}
+#' @param Conversion.IntoDate.PrintWarning \code{logical} - Indicating whether a warning should be printed in case values are parsed to NA when date formats could not be recognized
+#' @param Conversion.IntoPOSIXct \code{list} - A list with character vectors containing datetime formats used in argument 'tryFormats' in function \code{base::as.POSIXct}. List element should be either '.All' for all datetime features or specific datetime feature names. - Default: \code{NULL}
+#' @param Conversion.IntoDate.PrintWarning \code{logical} - Indicating whether a warning should be printed in case values are parsed to NA when datetime formats could not be recognized
 #' @param RecodeFeatureNames \code{logical} - Indicating whether (after primary harmonization) feature names should be recoded from 'source' to 'refined' feature names according to FREDAModule-specific meta data
 #'
 #' @return A \code{list} containing
@@ -38,7 +41,10 @@ PrepareSourceData <- function(SourceDataSet,
                               AddIDFeature.IDFeatureName = "ID",
                               AddIDFeature.OverwriteExistingIDFeature = FALSE,
                               Conversion.IntoCharacter = "None",
-                              Conversion.DateIntoPOSIXct = NULL,
+                              Conversion.IntoDate = NULL,
+                              Conversion.IntoDate.PrintWarning = FALSE,
+                              Conversion.IntoPOSIXct = NULL,
+                              Conversion.IntoPOSIXct.PrintWarning = FALSE,
                               RecodeFeatureNames = FALSE)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
@@ -52,8 +58,9 @@ PrepareSourceData <- function(SourceDataSet,
   # AddIDFeature.Do <- FALSE
   # AddIDFeature.IDFeatureName <- "ID"
   # AddIDFeature.OverwriteExistingIDFeature <- FALSE
-  # Conversion.IntoCharacter <- "None"
-  # Conversion.DateIntoPOSIXct <- list('.All' = c('%Y%m%d%H%M', '%Y%m%d', '%Y-%m-%d'))
+  # Conversion.IntoCharacter <- "Date"
+  # Conversion.IntoDate <- c('.All' = c('%d.%m.%Y'))
+  # Conversion.IntoPOSIXct <- list('.All' = c('%Y%m%d%H%M', '%Y%m%d', '%Y-%m-%d'))
   # RecodeFeatureNames <- TRUE
 
   # --- Argument Validation ---
@@ -70,7 +77,8 @@ PrepareSourceData <- function(SourceDataSet,
   if (!is.null(AddIDFeature.IDFeatureName)) { assert_that(is.string(AddIDFeature.IDFeatureName)) }
   if (!is.null(AddIDFeature.OverwriteExistingIDFeature)) { assert_that(is.flag(AddIDFeature.OverwriteExistingIDFeature)) }
   if (!(Conversion.IntoCharacter %in% c("None", "All", "Date"))) { stop("ERROR: Value of argument 'Conversion.IntoCharacter' must be one of 'None' / 'All' / 'Date'.") }
-  if (!is.null(Conversion.DateIntoPOSIXct)) { assert_that(is.list(Conversion.DateIntoPOSIXct)) }
+  if (!is.null(Conversion.IntoDate)) { assert_that(is.list(Conversion.IntoDate)) }
+  if (!is.null(Conversion.IntoPOSIXct)) { assert_that(is.list(Conversion.IntoPOSIXct)) }
 
 #===============================================================================
 # - OVERVIEW -
@@ -79,7 +87,8 @@ PrepareSourceData <- function(SourceDataSet,
 #   B)  Try to harmonize source feature names
 #   C)  Optionally recode feature names according to feature meta data
 #   D)  Optionally convert features to character type
-#   E)  Optionally convert date features to POSIXct type
+#   E)  Optionally convert date features to Date type
+#   F)  Optionally convert date features to POSIXct type
 #-------------------------------------------------------------------------------
 
   # Initiate output messaging object
@@ -154,7 +163,7 @@ PrepareSourceData <- function(SourceDataSet,
                             #---------------------------------------------------
 
                             # Initiate 'RefinedFeatureNames'
-                            RecodedFeatureNames <- NA
+                            RefinedFeatureNames <- NA
 
                             if (RecodeFeatureNames == TRUE)
                             {
@@ -167,17 +176,23 @@ PrepareSourceData <- function(SourceDataSet,
 
                                 if (length(RecodingDictionary) > 0)
                                 {
-                                    # Create recoded versions of previously harmonized 'source' feature names
+                                    # Create refined (recoded) versions of previously harmonized 'source' feature names
                                     RefinedFeatureNames <- if_else(is.na(RecodingDictionary[HarmonizedFeatureNames]),
                                                                    HarmonizedFeatureNames,
                                                                    RecodingDictionary[HarmonizedFeatureNames])
 
-                                    # Also recode feature names stated in element names of list argument 'Conversion.DateIntoPOSIXct'
-                                    if (length(Conversion.DateIntoPOSIXct) > 0)
+                                    # Also recode feature names stated in element names of list arguments 'Conversion.IntoDate' and 'Conversion.IntoPOSIXct'
+                                    if (length(Conversion.IntoDate) > 0)
                                     {
-                                        names(Conversion.DateIntoPOSIXct) <- if_else(is.na(RecodingDictionary[names(Conversion.DateIntoPOSIXct)]),
-                                                                                       names(Conversion.DateIntoPOSIXct),
-                                                                                       RecodingDictionary[names(Conversion.DateIntoPOSIXct)])
+                                        names(Conversion.IntoDate) <- if_else(is.na(RecodingDictionary[names(Conversion.IntoDate)]),
+                                                                              names(Conversion.IntoDate),
+                                                                              RecodingDictionary[names(Conversion.IntoDate)])
+                                    }
+                                    if (length(Conversion.IntoPOSIXct) > 0)
+                                    {
+                                        names(Conversion.IntoPOSIXct) <- if_else(is.na(RecodingDictionary[names(Conversion.IntoPOSIXct)]),
+                                                                                 names(Conversion.IntoPOSIXct),
+                                                                                 RecodingDictionary[names(Conversion.IntoPOSIXct)])
                                     }
                                 }
                             }
@@ -288,7 +303,7 @@ PrepareSourceData <- function(SourceDataSet,
 
 
                             #---------------------------------------------------
-                            # E) Optionally convert date features (or character features containing date data) into POSIXct
+                            # E) Optionally convert date features (or character features containing date data) into Date features
                             #---------------------------------------------------
 
                             # Get date feature names from FREDAModule meta data
@@ -298,37 +313,99 @@ PrepareSourceData <- function(SourceDataSet,
                                                     { if (RecodeFeatureNames == TRUE) { pull(., FeatureName.Refined) }
                                                       else { pull(., FeatureName.Source) } }
 
-                            # Only keep data feature names that occur in current table
+                            # Only keep data feature names that actually occur in current table
                             DateFeatureNames <- DateFeatureNames[DateFeatureNames %in% names(Table)]
 
-                            if (length(DateFeatureNames) > 0 && length(Conversion.DateIntoPOSIXct) > 0)
+                            if (length(DateFeatureNames) > 0 && length(Conversion.IntoDate) > 0)
                             {
                                 # First, check if there is a list element named '.All' and proceed accordingly
-                                if (".All" %in% names(Conversion.DateIntoPOSIXct))
+                                if (".All" %in% names(Conversion.IntoDate))
                                 {
                                     Table <- Table %>%
                                                 mutate(across(all_of(DateFeatureNames),
-                                                              ~ as.POSIXct(.x,
-                                                                           tryFormats = Conversion.DateIntoPOSIXct[[".All"]],
-                                                                           tz = "UTC")))
+                                                              ~ case_when(# First, for vector elements that are 4-digit to 6-digit integer numbers, assume that this equals the number of days since 1899-12-30 (this is Excel behavior)
+                                                                          grepl("^[0-9]{4,6}$", as.character(.x)) ~ as.Date(suppressWarnings(as.numeric(.x)),
+                                                                                                                            origin = "1899-12-30",
+                                                                                                                            optional = !Conversion.IntoDate.PrintWarning),
+                                                                          # Otherwise, try to parse to date based on the formats passed as arguments
+                                                                          .default = lubridate::parse_date_time(.x,
+                                                                                                                orders = Conversion.IntoDate[[".All"]],
+                                                                                                                quiet = !Conversion.IntoDate.PrintWarning))))
 
-                                    Message <- paste0("Table '", tablename, "': Converted date features ", paste0("'", DateFeatureNames, "'", collapse = " / "), " into POSIXct type after trying the date format(s) ", paste0("'", Conversion.DateIntoPOSIXct[[".All"]], "'", collapse = " / "), ".")
+                                    Message <- paste0("Table '", tablename, "': Converted date features ", paste0("'", DateFeatureNames, "'", collapse = " / "), " into Date type after trying the date format(s) ", paste0("'", Conversion.IntoDate[[".All"]], "'", collapse = " / "), ".")
                                     cli::cat_bullet(Message, bullet = "info")
                                     CurrentMessages <- c(CurrentMessages, Info = Message)
                                 }
 
                                 # Proceed with other date feature names if there are any other relevant ones
-                                for (datefeaturename in names(Conversion.DateIntoPOSIXct))
+                                for (datefeaturename in names(Conversion.IntoDate))
                                 {
                                     if (datefeaturename %in% names(Table))
                                     {
                                         Table <- Table %>%
-                                                    mutate(across(all_of(datefeaturename),
-                                                                  ~ as.POSIXct(.x,
-                                                                               tryFormats = Conversion.DateIntoPOSIXct[[datefeaturename]],
-                                                                               tz = "UTC")))
+                                                    mutate(across(all_of(DateFeatureNames),
+                                                              ~ case_when(# For explanation see above
+                                                                          grepl("^[0-9]{4,6}$", as.character(.x)) ~ as.Date(suppressWarnings(as.numeric(.x)),
+                                                                                                                            origin = "1899-12-30",
+                                                                                                                            optional = !Conversion.IntoDate.PrintWarning),
+                                                                          .default = lubridate::parse_date_time(.x,
+                                                                                                                orders = Conversion.IntoDate[[".All"]],
+                                                                                                                quiet = !Conversion.IntoDate.PrintWarning))))
 
-                                        Message <- paste0("Table '", tablename, "': Converted date feature '", datefeaturename, "' into POSIXct type after trying the date format(s) ", paste0("'", Conversion.DateIntoPOSIXct[[datefeaturename]], "'", collapse = " / "), ".")
+                                        Message <- paste0("Table '", tablename, "': Converted date feature '", datefeaturename, "' into Date type after trying the date format(s) ", paste0("'", Conversion.IntoDate[[datefeaturename]], "'", collapse = " / "), ".")
+                                        cli::cat_bullet(Message, bullet = "info")
+                                        CurrentMessages <- c(CurrentMessages, Info = Message)
+                                    }
+                                }
+                            }
+
+
+                            #---------------------------------------------------
+                            # F) Optionally convert datetime features (or character features containing datetime data) into POSIXct
+                            #---------------------------------------------------
+
+                            # Get datetime feature names from FREDAModule meta data
+                            DatetimeFeatureNames <- FREDAModule$MetaData$Features %>%
+                                                        filter(TableName.Refined == tablename,
+                                                               Type == "datetime") %>%
+                                                        { if (RecodeFeatureNames == TRUE) { pull(., FeatureName.Refined) }
+                                                          else { pull(., FeatureName.Source) } }
+
+                            # Only keep data feature names that occur in current table
+                            DatetimeFeatureNames <- DatetimeFeatureNames[DatetimeFeatureNames %in% names(Table)]
+
+                            if (length(DatetimeFeatureNames) > 0 && length(Conversion.IntoPOSIXct) > 0)
+                            {
+                                # First, check if there is a list element named '.All' and proceed accordingly
+                                if (".All" %in% names(Conversion.IntoPOSIXct))
+                                {
+                                    Table <- Table %>%
+                                                mutate(across(all_of(DatetimeFeatureNames),
+                                                              ~ as.POSIXct(.x,
+                                                                           format = "%Y-%m-%d %H:%M:%S",
+                                                                           tryFormats = Conversion.IntoPOSIXct[[".All"]],
+                                                                           tz = "UTC",
+                                                                           optional = !Conversion.IntoPOSIXct.PrintWarning)))
+
+                                    Message <- paste0("Table '", tablename, "': Converted datetime features ", paste0("'", DatetimeFeatureNames, "'", collapse = " / "), " into POSIXct type after trying the datetime format(s) ", paste0("'", Conversion.IntoPOSIXct[[".All"]], "'", collapse = " / "), ".")
+                                    cli::cat_bullet(Message, bullet = "info")
+                                    CurrentMessages <- c(CurrentMessages, Info = Message)
+                                }
+
+                                # Proceed with other datetime feature names if there are any other relevant ones
+                                for (datetimefeaturename in names(Conversion.IntoPOSIXct))
+                                {
+                                    if (datetimefeaturename %in% names(Table))
+                                    {
+                                        Table <- Table %>%
+                                                    mutate(across(all_of(datetimefeaturename),
+                                                                  ~ as.POSIXct(.x,
+                                                                               format = "%Y-%m-%d %H:%M:%S",
+                                                                               tryFormats = Conversion.IntoPOSIXct[[datetimefeaturename]],
+                                                                               tz = "UTC",
+                                                                               optional = !Conversion.IntoPOSIXct.PrintWarning)))
+
+                                        Message <- paste0("Table '", tablename, "': Converted datetime feature '", datetimefeaturename, "' into POSIXct type after trying the datetime format(s) ", paste0("'", Conversion.IntoPOSIXct[[datetimefeaturename]], "'", collapse = " / "), ".")
                                         cli::cat_bullet(Message, bullet = "info")
                                         CurrentMessages <- c(CurrentMessages, Info = Message)
                                     }

@@ -1185,9 +1185,9 @@ RefineData <- function(SourceDataSet,
                                       {
                                           # Get set of eligible values (source stage) for current feature
                                           EligibleValueSet.Source <- MetaData$Values %>%
-                                                                      filter(Table == tablename,
-                                                                             FeatureName.Refined == featurename) %>%
-                                                                      pull(Value.Source)   # Eligible Values PRIOR to recoding
+                                                                          filter(Table == tablename,
+                                                                                 FeatureName.Refined == featurename) %>%
+                                                                          pull(Value.Source)   # Eligible Values PRIOR to recoding
 
                                           # Count ineligible values in current feature prior to data remediation
                                           CountIneligibleValues = sum(!is.na(Table[[featurename]]) & (Table[[featurename]] %notin% EligibleValueSet.Source))

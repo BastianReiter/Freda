@@ -1,6 +1,6 @@
 Package: Freda
 Title: Federated Refinement and Exploration of Real-World Data
-Version: 0.4.03
+Version: 0.4.04
 Authors@R: 
     person("Bastian", "Reiter", , "b.reiter@med.uni-frankfurt.de", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-1088-0502"))
@@ -29,4 +29,4 @@ Suggests:
 Depends:
     R (>= 4.1.0)
 LazyData: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
