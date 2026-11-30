@@ -33,17 +33,23 @@
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 MakeFREDAModule <- function(ModuleIdentifier,
-                            ExcelFilePath)
+                            ExcelFilePath,
+                            AdditionalValueSets = NULL)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
   # ExcelFilePath <- file.path("C:", "ARBEIT Lokal", "dsCCPhos", "Development", "Data", "ModuleData", "FREDAModule_CCP.xlsx")
+  # AdditionalValueSets <- list(OncotreeCode = list(Table = "Diagnosis",
+  #                                                 FeatureName.Refined = "OncotreeCode",
+  #                                                 Value.Source = AnnotationGx::getOncotreeTumorTypes()$code))
 
   # --- Argument Validation ---
   assert_that(is.string(ModuleIdentifier),
               is.string(ExcelFilePath))
+  if (!is.null(AdditionalValueSets)) { assert_that(is.list(AdditionalValueSets)) }
 
 
+#-------------------------------------------------------------------------------
 # Read in Package Data from xlsx-file
 #-------------------------------------------------------------------------------
 
@@ -91,6 +97,25 @@ MakeFREDAModule <- function(ModuleIdentifier,
       assign(x = sheetname,
              value = Table)
   }
+
+
+#-------------------------------------------------------------------------------
+# Integrate additional value sets not included in the excel file
+#-------------------------------------------------------------------------------
+
+  if (length(AdditionalValueSets) > 0)
+  {
+      Addition <- AdditionalValueSets %>%
+                      map(\(List) tibble(Table = List$Table,
+                                         FeatureName.Refined = List$FeatureName.Refined,
+                                         Value.Source = List$Value.Source,
+                                         Value.Refined = List$Value.Source)) %>%
+                      list_rbind()
+
+      Meta.Values <- Meta.Values %>%
+                          bind_rows(Addition)
+  }
+
 
 #-------------------------------------------------------------------------------
   return(list(ID = ModuleIdentifier,
