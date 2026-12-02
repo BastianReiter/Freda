@@ -4,12 +4,12 @@
 \alias{MakeFREDAModule}
 \title{MakeFREDAModule}
 \usage{
-MakeFREDAModule(ModuleIdentifier, ExcelFilePath, AdditionalValueSets = NULL)
+MakeFREDAModule(ExcelFilePath, AdditionalValueSets = NULL)
 }
 \arguments{
-\item{ModuleIdentifier}{\code{string} - Identifying a module for referencing purposes}
-
 \item{ExcelFilePath}{\code{string} - Absolute file path to an excel file that contains meta data and settings data for a specific data model}
+
+\item{AdditionalValueSets}{\code{list} - Containing additional vectors of eligible values not described in the excel file}
 }
 \value{
 A \code{list} representing a FREDA module:

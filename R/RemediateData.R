@@ -98,13 +98,13 @@ RemediateData <- function(Feature,
                                             eval(expr = parse(text = paste0("mutate(., '",
                                                                             FeatureName.C,      # 'FeatureName.C' is put between quotation marks to allow for feature names that are 'problematic', like e.g. 'Year-Admission'
                                                                             "' = ",
-                                                                            str_replace_all(expression, ".X", paste0(".data[['", FeatureName.C, "']]")),      # Using .data[['featurename']] here for the same reason of 'problematic' feature names
+                                                                            str_replace_all(expression, fixed(".X"), paste0(".data[['", FeatureName.C, "']]")),      # Using .data[['featurename']] here for the same reason of 'problematic' feature names. The use of 'fixed()' is essential here, otherwise the dot (.) would be interpreted as a wildcard in regex context.
                                                                             ")")))
                   Vector <- ContextDataFrame.C %>% pull({{ FeatureName.C }})
 
               } else {
 
-                  Vector <- eval(expr = parse(text = str_replace_all(expression, ".X", "Vector")))
+                  Vector <- eval(expr = parse(text = str_replace_all(expression, fixed(".X"), "Vector")))
               }
           }
       }

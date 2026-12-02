@@ -5,8 +5,8 @@
 #'
 #' Create a FREDA Module - a \code{list} object containing meta data for a specific data model and settings on how to refine data with FREDA functionality.
 #'
-#' @param ModuleIdentifier \code{string} - Identifying a module for referencing purposes
 #' @param ExcelFilePath \code{string} - Absolute file path to an excel file that contains meta data and settings data for a specific data model
+#' @param AdditionalValueSets \code{list} - Containing additional vectors of eligible values not described in the excel file
 #'
 #' @return A \code{list} representing a FREDA module:
 #'              \itemize{ \item MetaData \code{list}
@@ -32,8 +32,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-MakeFREDAModule <- function(ModuleIdentifier,
-                            ExcelFilePath,
+MakeFREDAModule <- function(ExcelFilePath,
                             AdditionalValueSets = NULL)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
@@ -44,8 +43,7 @@ MakeFREDAModule <- function(ModuleIdentifier,
   #                                                 Value.Source = AnnotationGx::getOncotreeTumorTypes()$code))
 
   # --- Argument Validation ---
-  assert_that(is.string(ModuleIdentifier),
-              is.string(ExcelFilePath))
+  assert_that(is.string(ExcelFilePath))
   if (!is.null(AdditionalValueSets)) { assert_that(is.list(AdditionalValueSets)) }
 
 
@@ -53,7 +51,8 @@ MakeFREDAModule <- function(ModuleIdentifier,
 # Read in Package Data from xlsx-file
 #-------------------------------------------------------------------------------
 
-  Sheetnames <- c("Meta.Tables",
+  Sheetnames <- c("Meta.General",
+                  "Meta.Tables",
                   "Meta.Features",
                   "Meta.Values",
                   "Proc.TableNormalization",
@@ -76,26 +75,37 @@ MakeFREDAModule <- function(ModuleIdentifier,
                                   skip = 2,
                                   col_types = "text")
 
-      ColumnTypes <- readxl::read_excel(path = ExcelFilePath,
-                                        sheet = sheetname,
-                                        range = readxl::cell_rows(2),
-                                        col_names = colnames(Table)) %>%
-                          tidyr::pivot_longer(everything(),
-                                              names_to = "Column",
-                                              values_to = "Type")
-
-      if (nrow(ColumnTypes) > 0)
+      # In case of 'Meta.General' create a list
+      if (sheetname == "Meta.General")
       {
-          for (i in 1:nrow(ColumnTypes))
-          {
-              Table <- Table %>%
-                          mutate(across(all_of(ColumnTypes$Column[i]),
-                                        ~ Freda::FormatData(.x, ColumnTypes$Type[i])))
-          }
-      }
+          Meta.General <- set_names(Table$Value, Table$Parameter) %>%
+                              as.list()
 
-      assign(x = sheetname,
-             value = Table)
+      # else create data.frames
+      } else {
+
+          ColumnTypes <- readxl::read_excel(path = ExcelFilePath,
+                                            sheet = sheetname,
+                                            range = readxl::cell_rows(2),
+                                            col_names = colnames(Table)) %>%
+                              tidyr::pivot_longer(everything(),
+                                                  names_to = "Column",
+                                                  values_to = "Type")
+
+          if (nrow(ColumnTypes) > 0)
+          {
+              for (i in 1:nrow(ColumnTypes))
+              {
+                  Table <- Table %>%
+                              mutate(across(all_of(ColumnTypes$Column[i]),
+                                            ~ Freda::FormatData(.x, ColumnTypes$Type[i])))
+              }
+          }
+
+          # Re-assign 'Table' in local environment with the value of 'sheetname'
+          assign(x = sheetname,
+                 value = Table)
+      }
   }
 
 
@@ -118,7 +128,7 @@ MakeFREDAModule <- function(ModuleIdentifier,
 
 
 #-------------------------------------------------------------------------------
-  return(list(ID = ModuleIdentifier,
+  return(list(Identifier = Meta.General$Identifier,
               MetaData = list(Tables = Meta.Tables,
                               Features = Meta.Features,
                               Values = Meta.Values),
