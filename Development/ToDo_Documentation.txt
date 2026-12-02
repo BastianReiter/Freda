@@ -1,0 +1,332 @@
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Proc.TableNormalization.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Processing preferences on table normalization operations
+#'
+#' A tibble
+#'
+#' @format ## `Proc.TableNormalization`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{EvaluationOrder}{}
+#'   \item{Expression}{}
+#'   \item{Comment}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Proc.TableNormalization"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.RefinementProcess.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Settings on how data set Refinement is supposed to proceed
+#'
+#' A tibble
+#'
+#' @format ## `Set.RefinementProcess`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{TableID}{}
+#'   \item{Table}{}
+#'   \item{PrimaryTableCleaning}{}
+#'   \item{TableNormalization}{}
+#'   \item{DataRemediation}{}
+#'   \item{DataRemediation.NonconformingRecords}{}
+#'   \item{SecondaryTableCleaning}{}
+#'   \item{RecordSubsumption}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.RefinementProcess"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.DataRemediation.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Settings on how feature values should be remediated and which methods to use for each feature
+#'
+#' A tibble
+#'
+#' @format ## `Set.DataRemediation`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{HasEligibleValueSet}{}
+#'   \item{RunRemediation}{}
+#'   \item{RemediationOrder}{}
+#'   \item{Method.TransformativeExpressions}{}
+#'   \item{Method.Dictionary}{}
+#'   \item{Method.FuzzyStringMatching}{}
+#'   \item{Method.NaiveBayes}{}
+#'   \item{StringExtraction.IncludeDictionaryLookups}{}
+#'   \item{FSM.IncludeDictionaryLookups}{}
+#'   \item{UnremediatedValues.Substitute}{}
+#'   \item{UnremediatedValues.Substitution}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.DataRemediation"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.Dictionary.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Dictionary data used in Data Remediation
+#'
+#' A tibble containing look-up values and corresponding replacements
+#'
+#' @format ## `Set.Dictionary`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{LookupValue}{}
+#'   \item{NewValue}{}
+#'   \item{Comment}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.Dictionary"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.FeatureRequirements.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Containing requirements for table features in CDS
+#'
+#' A tibble
+#'
+#' @format ## `Set.FeatureRequirements`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{Type}{}
+#'   \item{Scale}{}
+#'   \item{Availability}{}
+#'   \item{NegligibleValues}{}
+#'   \item{ValidityCriteria}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.FeatureRequirements"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.FeatureTracking.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Settings on which features should be tracked/monitored during Refinement process
+#'
+#' A tibble
+#'
+#' @format ## `Set.FeatureTracking`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{HasEligibleValueSet}{Indicating whether values of feature are part of a finite, discrete eligible value set}
+#'   \item{IsTracked}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.FeatureTracking"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.FuzzyStringMatching.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Set.FuzzyStringMatching
+#'
+#' Feature-specific settings for Fuzzy String Matching used in Data Remediation
+#'
+#' @format ## `Set.FuzzyStringMatching`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{HasEligibleValueSet}{}
+#'   \item{PreferredMethod}{}
+#'   \item{FindBestMethod}{}
+#'   \item{Tolerance}{}
+#'   \item{Preprocessing.FlattenCase}{}
+#'   \item{Preprocessing.RemoveAllWhiteSpace}{}
+#'   \item{Preprocessing.SquishWhiteSpace}{}
+#'   \item{Stringdist.useBytes}{}
+#'   \item{Stringdist.weight.d}{}
+#'   \item{Stringdist.weight.i}{}
+#'   \item{Stringdist.weight.s}{}
+#'   \item{Stringdist.weight.t}{}
+#'   \item{Stringdist.q}{}
+#'   \item{Stringdist.p}{}
+#'   \item{Stringdist.bt}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.FuzzyStringMatching"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.PrimaryTableCleaning.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Settings on primary table cleaning procedures
+#'
+#' A tibble
+#'
+#' @format ## `Set.PrimaryTableCleaning`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{TableID}{}
+#'   \item{Table}{}
+#'   \item{UnlinkedRecords.Detect}{}
+#'   \item{UnlinkedRecords.Remove}{}
+#'   \item{EmptyStrings.Detect}{}
+#'   \item{EmptyStrings.Substitute}{}
+#'   \item{EmptyStrings.Substitution}{}
+#'   \item{DuplicateRecords.Detect}{}
+#'   \item{DuplicateRecords.Remove}{}
+#'   \item{FeatureAvailabilityViolations.Detect}{}
+#'   \item{FeatureAvailabilityViolations.Remove}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.PrimaryTableCleaning"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.RecordSubsumption.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Settings on record subsumption
+#'
+#' A tibble
+#'
+#' @format ## `Set.RecordSubsumption`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{TableID}{}
+#'   \item{Table}{}
+#'   \item{SubsumptionRedundancies.Detect}{}
+#'   \item{SubsumptionRedundancies.Remove}{\code{logical flag} - Indicates whether to remove table records that are considered redundant by subsumption. If set to \code{FALSE}, the redundant records are marked as such and preserved.}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.RecordSubsumption"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.SecondaryTableCleaning.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Settings on secondary table cleaning procedures
+#'
+#' A tibble
+#'
+#' @format ## `Set.SecondaryTableCleaning`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{TableID}{}
+#'   \item{Table}{}
+#'   \item{UnlinkedRecords.Detect}{}
+#'   \item{UnlinkedRecords.Remove}{}
+#'   \item{EmptyStrings.Detect}{}
+#'   \item{EmptyStrings.Substitute}{}
+#'   \item{EmptyStrings.Substitution}{}
+#'   \item{DuplicateRecords.Detect}{}
+#'   \item{DuplicateRecords.Remove}{}
+#'   \item{FeatureAvailabilityViolations.Detect}{}
+#'   \item{FeatureAvailabilityViolations.Remove}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.SecondaryTableCleaning"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.StringExtraction.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Set.StringExtraction
+#'
+#' Feature-specific settings for String Extraction used in Data Remediation
+#'
+#' @format ## `Set.StringExtraction`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{HasEligibleValueSet}{}
+#'   \item{WorkStringMinimumLength}{}
+#'   \item{RefStringMinimumLength}{}
+#'   \item{StringLengthMinimumRatio}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.StringExtraction"
+
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Set.TransformativeExpressions.rda
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#' Settings on transformative expressions used in Data Remediation
+#'
+#' A tibble
+#'
+#' @format ## `Set.TransformativeExpressions`
+#' \code{tibble}
+#' \describe{
+#'   \item{Profile}{}
+#'   \item{FeatureID}{}
+#'   \item{Table}{}
+#'   \item{Feature}{}
+#'   \item{EvaluationOrder}{}
+#'   \item{Expression}{}
+#'   \item{Comment}{}
+#' }
+#' @source <https://github.com/BastianReiter/dsCCPhos/blob/main/Development/MetaData>
+#' @author Bastian Reiter
+"Set.TransformativeExpressions"

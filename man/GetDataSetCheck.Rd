@@ -7,10 +7,10 @@
 GetDataSetCheck(
   DataSet,
   FREDAModule = NULL,
+  Stage = NULL,
   RequiredTableNames = NULL,
   RequiredFeatureNames = NULL,
-  EligibleValueSets = NULL,
-  Stage = NULL
+  EligibleValueSets = NULL
 )
 }
 \arguments{
@@ -18,13 +18,13 @@ GetDataSetCheck(
 
 \item{FREDAModule}{Optional \code{list} - A FREDA module containing meta data and processing settings}
 
+\item{Stage}{Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in module meta data. Options: 'Source' / 'Refined' / 'Enriched'}
+
 \item{RequiredTableNames}{Optional \code{character vector} - Names of required tables}
 
 \item{RequiredFeatureNames}{Optional \code{list} of \code{character vectors} - Names of required features - Default: \code{names(Table)}}
 
 \item{EligibleValueSets}{Optional \code{list} of \code{character vectors} containing sets of eligible values for corresponding feature.}
-
-\item{Stage}{Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in module meta data. Options: 'Source' / 'Refined' / 'Enriched'}
 }
 \value{
 A \code{list} containing meta data about tables in a data set
@@ -34,7 +34,7 @@ Checks out a data set (\code{list} of \code{data.frames}) and returns an informa
 \enumerate{
 \item The data set can be inspected naively without passing any additional information about it
 \item Meta data like required table and feature names as well as eligible value sets can be passed explicitly
-\item A Freda Module containing data model meta data can be passed }
+\item A FREDA Module containing data model meta data can be passed }
 }
 \author{
 Bastian Reiter

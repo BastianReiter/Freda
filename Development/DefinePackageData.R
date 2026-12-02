@@ -5,6 +5,18 @@ library(usethis)
 
 
 #===============================================================================
+# FREDA Module Template
+#===============================================================================
+
+FREDAModule.Template <- MakeFREDAModule(ModuleIdentifier = "Template",
+                                        ExcelFilePath = file.path("C:", "ARBEIT Lokal", "dsCCPhos", "Development", "Data", "ModuleData", "FREDAModule_CCP.xlsx"))
+
+# Save data in .rda-file and make it part of package
+usethis::use_data(FREDAModule.Template, overwrite = TRUE)
+
+
+
+#===============================================================================
 # Freda Alpha Palettes
 #===============================================================================
 

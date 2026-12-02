@@ -10,8 +10,7 @@ library(purrr)
 
 CCP.SourceDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
 
-CCP.FREDAModule <- MakeFREDAModule(ModuleIdentifier = "CCP",
-                                   ExcelFilePath = file.path("C:", "ARBEIT Lokal", "dsCCPhos", "Development", "Data", "ModuleData", "FREDAModule_CCP.xlsx"))
+CCP.FREDAModule <- MakeFREDAModule(ExcelFilePath = file.path("C:", "ARBEIT Lokal", "dsCCPhos", "Development", "Data", "ModuleData", "FREDAModule_CCP.xlsx"))
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Perform preparatory operations prior to refinement

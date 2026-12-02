@@ -5,14 +5,14 @@
 #' \enumerate{
 #'    \item The data set can be inspected naively without passing any additional information about it
 #'    \item Meta data like required table and feature names as well as eligible value sets can be passed explicitly
-#'    \item A Freda Module containing data model meta data can be passed }
+#'    \item A FREDA Module containing data model meta data can be passed }
 #'
 #' @param DataSet \code{list} of \code{data.frames} - Data Set object
 #' @param FREDAModule Optional \code{list} - A FREDA module containing meta data and processing settings
+#' @param Stage Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in module meta data. Options: 'Source' / 'Refined' / 'Enriched'
 #' @param RequiredTableNames Optional \code{character vector} - Names of required tables
 #' @param RequiredFeatureNames Optional \code{list} of \code{character vectors} - Names of required features - Default: \code{names(Table)}
 #' @param EligibleValueSets Optional \code{list} of \code{character vectors} containing sets of eligible values for corresponding feature.
-#' @param Stage Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in module meta data. Options: 'Source' / 'Refined' / 'Enriched'
 #'
 #' @return A \code{list} containing meta data about tables in a data set
 #'
@@ -22,10 +22,10 @@
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 GetDataSetCheck <- function(DataSet,
                             FREDAModule = NULL,
+                            Stage = NULL,
                             RequiredTableNames = NULL,
                             RequiredFeatureNames = NULL,
-                            EligibleValueSets = NULL,
-                            Stage = NULL)
+                            EligibleValueSets = NULL)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
@@ -33,10 +33,10 @@ GetDataSetCheck <- function(DataSet,
   # DataSet <- readRDS(file = "../dsFredaP21/Development/Data/RealData/SourceDataSet.rds")
   # DataSet <- EDS
   # FREDAModule <- FREDAModule.CCP
+  # Stage <- "Source"
   # RequiredTableNames <- NULL
   # RequiredFeatureNames <- NULL
   # EligibleValueSets <- NULL
-  # Stage <- "Source"
 
   # --- Argument Validation ---
   assert_that(is.list(DataSet))
@@ -48,13 +48,13 @@ GetDataSetCheck <- function(DataSet,
 
 #-------------------------------------------------------------------------------
 
-  # Initiate defaults (if no Freda module or other meta data is passed)
+  # Initiate defaults (if no FREDA Module or other meta data is passed)
   if (is.null(RequiredTableNames)) { RequiredTableNames <- names(DataSet) }
   if (is.null(RequiredFeatureNames)) { RequiredFeatureNames <- list() }
   if (is.null(EligibleValueSets)) { EligibleValueSets <- list() }
 
 
-  # Get meta data from package-owned objects in case the data set to be checked belongs to a registered Freda Module (like 'CCP' or 'P21')
+  # Get meta data from package-owned objects in case the data set to be checked belongs to a registered FREDA Module (like 'CCP' or 'P21')
   if (!is.null(FREDAModule))
   {
       # Reassign for easier handling
