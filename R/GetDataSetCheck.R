@@ -54,7 +54,7 @@ GetDataSetCheck <- function(DataSet,
   if (is.null(EligibleValueSets)) { EligibleValueSets <- list() }
 
 
-  # Get meta data from package-owned objects in case the data set to be checked belongs to a registered FREDA Module (like 'CCP' or 'P21')
+  # Get meta data from FREDA Module
   if (!is.null(FREDAModule))
   {
       # Reassign for easier handling

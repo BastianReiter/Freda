@@ -13,7 +13,8 @@ MakeFREDAModule(ExcelFilePath, AdditionalValueSets = NULL)
 }
 \value{
 A \code{list} representing a FREDA module:
-\itemize{ \item MetaData \code{list}
+\itemize{ \item Identifier \code{string}
+\item MetaData \code{list}
 \itemize{ \item Tables \code{data.frame}
 \item Features \code{data.frame}
 \item Values \code{data.frame}}

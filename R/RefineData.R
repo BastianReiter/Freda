@@ -371,15 +371,19 @@ RefineData <- function(SourceDataSet,
 
 
 #===============================================================================
-#   STEP A3) Create 'DataSetRoot'
+#   STEP A3) Create 'SeedPrimaryKeyLookup' (similar to 'DataSetRoot', which is created further down)
 #===============================================================================
-#     - Create auxiliary data.frame containing all eligible 'Root subjects' by merging 'Seed' table with all 'Root' tables (in case 'Root' does not only consist of 'Seed')
+#     - Create auxiliary data.frame containing data on 'Root subjects' by merging 'Seed' table with all 'Root' tables (in case 'Root' does not only consist of 'Seed')
+#     - Only select the features representing the 'RootPrimaryKey'
+#     - This is needed to be able to map 'Root' primary keys (like 'DiagnosisID') to a 'Seed' primary key (like 'PatientID') if it is missing in a table
 #-------------------------------------------------------------------------------
 
   # The reduce()-call performs pair-wise left-joining of 'Seed' table with all 'Root' tables
-  DataSetRoot <- reduce(.x = DataSet[RootTableNames[RootTableNames != SeedTableName]],      # All 'Root' tables that are not 'Seed'
-                        .f = \(TableA, TableB) left_join(TableA, TableB, by = SeedPrimaryKey),
-                        .init = DataSet[[SeedTableName]])
+  SeedPrimaryKeyLookup <- reduce(.x = DataSet[RootTableNames[RootTableNames != SeedTableName]],      # All 'Root' tables that are not 'Seed'
+                                 .f = \(TableA, TableB) left_join(TableA, TableB, by = SeedPrimaryKey),
+                                 .init = DataSet[[SeedTableName]]) %>%
+                              select(all_of(RootPrimaryKey)) %>%
+                              distinct()
 
 
 #===============================================================================
@@ -440,10 +444,10 @@ RefineData <- function(SourceDataSet,
                                               # If 'Seed' primary key feature is missing in the Table
                                               if (SeedPrimaryKey %in% MissingFeatures)
                                               {
-                                                  # Derive lookup table from 'DataSetRoot' that enables mapping of the current Table's root key to 'Seed' primary key
-                                                  SeedPrimaryKeyLookup <- DataSetRoot %>%
-                                                                              select(all_of(TableRootSubjectKey)) %>%
-                                                                              distinct()
+                                                  # Derive lookup table from 'SeedPrimaryKeyLookup' that enables mapping of the current Table's 'Root' primary key to 'Seed' primary key
+                                                  SeedPrimaryKeyLookup.Current <- SeedPrimaryKeyLookup %>%
+                                                                                      select(all_of(TableRootSubjectKey)) %>%
+                                                                                      distinct()
 
                                                   # Perform mapping
                                                   Table <- Table %>%
@@ -453,7 +457,7 @@ RefineData <- function(SourceDataSet,
                                                   Log <- Log %>%
                                                             Log.Add(Log.New(Table = tablename,
                                                                             ProcessTopic = "Missing features",
-                                                                            Message = paste0("Seed key '", SeedPrimaryKey, "' was missing and was obtained from 'DataSetRoot'."),
+                                                                            Message = paste0("Seed key '", SeedPrimaryKey, "' was missing and was obtained from 'SeedPrimaryKeyLookup'."),
                                                                             MessageClass = "Info",
                                                                             PrintMessage = TRUE))
 
@@ -622,11 +626,17 @@ RefineData <- function(SourceDataSet,
                                     PrintMessage = TRUE))
 
 #===============================================================================
-#   STEP C1)  Clean 'DataSetRoot'
+#   STEP C1)  Create and Clean 'DataSetRoot'
 #===============================================================================
+#     - Create 'DataSetRoot': An auxiliary data.frame containing data on 'Root subjects' by merging 'Seed' table with all 'Root' tables (in case 'Root' does not only consist of 'Seed')
 #     - Filter out any record that has missing values in features marked as required in meta data (thereby also removing 'rogue'/unlinked patient or diagnosis records because this way every patient needs to have at least one related diagnosis and vice versa)
 #     - Note: Setting 'PrimaryKeyIgnoredInRedundancyCheck' on FALSE is crucial (e.g. because different DiagnosisIDs of same patient and diagnosis can e.g. be related to different Histologies).
 #-------------------------------------------------------------------------------
+
+  # # The reduce()-call performs pair-wise left-joining of 'Seed' table with all 'Root' tables
+  DataSetRoot <- reduce(.x = DataSet[RootTableNames[RootTableNames != SeedTableName]],      # All 'Root' tables that are not 'Seed'
+                        .f = \(TableA, TableB) left_join(TableA, TableB, by = SeedPrimaryKey),
+                        .init = DataSet[[SeedTableName]])
 
   # Add initial DataSetRoot COUNTER to Counter report
   Report.Counter <- Report.Counter %>%
