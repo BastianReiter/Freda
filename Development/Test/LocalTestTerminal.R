@@ -38,6 +38,7 @@ SDSTableCheck <- GetDataSetCheck(DataSet = CCP.SourceDataSet,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Refine data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 RefinementOutput <- RefineData(SourceDataSet = CCP.SourceDataSet,
                                FREDAModule = CCP.FREDAModule)
 

@@ -8,6 +8,7 @@
 #' @import purrr
 #' @import stringr
 #' @import tidyr
+#' @importFrom ggplot2 %+replace%
 #' @importFrom magrittr %>%
 #' @importFrom stringdist stringdist
 # @import rlang
