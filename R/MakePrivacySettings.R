@@ -24,20 +24,21 @@ MakePrivacySettings <- function(Profile = NA,
                                 NThreshold = NA,
                                 FilterTable.MinN = NA,
                                 GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = NA,
+                                GetReportingObject.AllowedObjectNames = NULL,
                                 GetTestData.Enable = NA,
-                                GetTestData.Mode = NA,
                                 GetTestData.MaxSampleSize = NA,
-                                GetReportingObject.AllowedObjectNames = NULL)
+                                GetTestData.Mode = NA)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- Argument Validation ---
   if (!is.na(Profile)) { assert_that(is.string(Profile)) }
   if (!is.na(NThreshold)) { assert_that(is.count(NThreshold)) }
   if (!is.na(FilterTable.MinN)) { assert_that(is.count(FilterTable.MinN)) }
-  if (!is.na(GetTestData.Enable)) { assert_that(is.flag(GetTestData.Enable)) }
-  if (!is.na(GetTestData.Mode)) { assert_that(is.string(GetTestData.Mode)) }
-  if (!is.na(GetTestData.MaxSampleSize)) { assert_that(is.count(GetTestData.MaxSampleSize)) }
+  if (!is.na(GetFrequencyTable.Threshold.ProportionUniqueValuesToRows)) { assert_that(is.numeric(GetFrequencyTable.Threshold.ProportionUniqueValuesToRows)) }
   if (!is.null(GetReportingObject.AllowedObjectNames)) { assert_that(is.character(GetReportingObject.AllowedObjectNames)) }
+  if (!is.na(GetTestData.Enable)) { assert_that(is.flag(GetTestData.Enable)) }
+  if (!is.na(GetTestData.MaxSampleSize)) { assert_that(is.count(GetTestData.MaxSampleSize)) }
+  if (!is.na(GetTestData.Mode)) { assert_that(is.string(GetTestData.Mode)) }
 
 #-------------------------------------------------------------------------------
 
@@ -45,10 +46,10 @@ MakePrivacySettings <- function(Profile = NA,
   PrivacySettings <- list(NThreshold = NA,
                           FilterTable.MinN = NA,
                           GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = NA,
+                          GetReportingObject.AllowedObjectNames = NULL,
                           GetTestData.Enable = NA,
-                          GetTestData.Mode = NA,
                           GetTestData.MaxSampleSize = NA,
-                          GetReportingObject.AllowedObjectNames = NULL)
+                          GetTestData.Mode = NA)
 
 #-------------------------------------------------------------------------------
 # Define different privacy profiles
@@ -59,10 +60,10 @@ MakePrivacySettings <- function(Profile = NA,
       PrivacySettings$NThreshold = NA
       PrivacySettings$FilterTable.MinN = NA
       PrivacySettings$GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = NA
-      PrivacySettings$GetTestData.Enable = TRUE
-      PrivacySettings$GetTestData.Mode = "ColumnsConnected"
-      PrivacySettings$GetTestData.MaxSampleSize = NA
       PrivacySettings$GetReportingObject.AllowedObjectNames = NULL
+      PrivacySettings$GetTestData.Enable = TRUE
+      PrivacySettings$GetTestData.MaxSampleSize = NA
+      PrivacySettings$GetTestData.Mode = "ColumnsConnected"
   }
 
   if (Profile == "Loose")
@@ -70,10 +71,10 @@ MakePrivacySettings <- function(Profile = NA,
       PrivacySettings$NThreshold = 10
       PrivacySettings$FilterTable.MinN = 5
       PrivacySettings$GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = 0.05
-      PrivacySettings$GetTestData.Enable = TRUE
-      PrivacySettings$GetTestData.Mode = "ColumnsDisconnected"
-      PrivacySettings$GetTestData.MaxSampleSize = 10
       PrivacySettings$GetReportingObject.AllowedObjectNames = NULL
+      PrivacySettings$GetTestData.Enable = TRUE
+      PrivacySettings$GetTestData.MaxSampleSize = 10
+      PrivacySettings$GetTestData.Mode = "ColumnsDisconnected"
   }
 
   if (Profile == "Strict")
@@ -81,10 +82,10 @@ MakePrivacySettings <- function(Profile = NA,
       PrivacySettings$NThreshold = 5
       PrivacySettings$FilterTable.MinN = 5
       PrivacySettings$GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = 0.05
-      PrivacySettings$GetTestData.Enable = FALSE
-      PrivacySettings$GetTestData.Mode = NA
-      PrivacySettings$GetTestData.MaxSampleSize = NA
       PrivacySettings$GetReportingObject.AllowedObjectNames = NULL
+      PrivacySettings$GetTestData.Enable = FALSE
+      PrivacySettings$GetTestData.MaxSampleSize = NA
+      PrivacySettings$GetTestData.Mode = NA
   }
 
 #-------------------------------------------------------------------------------
@@ -94,10 +95,10 @@ MakePrivacySettings <- function(Profile = NA,
   if (!is.na(NThreshold)) PrivacySettings$NThreshold <- NThreshold
   if (!is.na(FilterTable.MinN)) PrivacySettings$FilterTable.MinN <- FilterTable.MinN
   if (!is.na(GetFrequencyTable.Threshold.ProportionUniqueValuesToRows)) PrivacySettings$GetFrequencyTable.Threshold.ProportionUniqueValuesToRows <- GetFrequencyTable.Threshold.ProportionUniqueValuesToRows
-  if (!is.na(GetTestData.Enable)) PrivacySettings$GetTestData.Enable <- GetTestData.Enable
-  if (!is.na(GetTestData.Mode)) PrivacySettings$GetTestData.Mode <- GetTestData.Mode
-  if (!is.na(GetTestData.MaxSampleSize)) PrivacySettings$GetTestData.MaxSampleSize <- GetTestData.MaxSampleSize
   if (!is.null(GetReportingObject.AllowedObjectNames)) PrivacySettings$GetReportingObject.AllowedObjectNames <- GetReportingObject.AllowedObjectNames
+  if (!is.na(GetTestData.Enable)) PrivacySettings$GetTestData.Enable <- GetTestData.Enable
+  if (!is.na(GetTestData.MaxSampleSize)) PrivacySettings$GetTestData.MaxSampleSize <- GetTestData.MaxSampleSize
+  if (!is.na(GetTestData.Mode)) PrivacySettings$GetTestData.Mode <- GetTestData.Mode
 
 
 #-------------------------------------------------------------------------------

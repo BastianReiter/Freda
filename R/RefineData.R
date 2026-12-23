@@ -79,12 +79,13 @@ RefineData <- function(SourceDataSet,
 #   STEP A)  STRUCTURAL HARMONIZATION
 #     1)  Add empty tables in data set if they are missing in source data
 #     2)  Rename features
-#     3)  Create DataSetRoot
+#     3)  Create 'SeedPrimaryKeyLookup'
 #     4)  Handle missing features
 #
 #   STEP B)  DATA SET CHECKS
 #
 #   STEP C)  PRIMARY TABLE CLEANING
+#     1)  Create and clean 'DataSetRoot'
 #     1)  Remove records that are not linked to related tables
 #     2)  Remove duplicate records
 #     3)  Remove records in SDS missing required features (defined in meta data or passed as optional argument)
@@ -123,8 +124,8 @@ RefineData <- function(SourceDataSet,
 
 
   # --- For Testing Purposes ---
-  # SourceDataSet <- DFCI.SourceDataSet
-  # FREDAModule <- DFCI.FREDAModule
+  # SourceDataSet <- SourceDataSet
+  # FREDAModule <- FREDAModule.ZfKD
   # Profile.RefinementProcess <- "Default"
   # Profile.DataRemediation <- "Default"
   # Profile.Dictionary <- "Default"
@@ -309,9 +310,9 @@ RefineData <- function(SourceDataSet,
                                     MessagePriority = 3,
                                     PrintMessage = TRUE))
 
-#===============================================================================
-#   STEP A1)  Handle missing tables
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   A1)  Handle missing tables
+#-------------------------------------------------------------------------------
 #     - If tables are missing, create corresponding empty tables for easier management throughout following processing
 #-------------------------------------------------------------------------------
 
@@ -337,9 +338,9 @@ RefineData <- function(SourceDataSet,
   DataSet <- DataSet[TableNames]
 
 
-#===============================================================================
-#   STEP A2)  Recode feature names
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   A2)  Recode feature names
+#-------------------------------------------------------------------------------
 #     - Rename features from harmonized source feature names to refined feature names
 #     - For empty tables create features according to meta data (empty vectors)
 #-------------------------------------------------------------------------------
@@ -370,9 +371,9 @@ RefineData <- function(SourceDataSet,
                        })
 
 
-#===============================================================================
-#   STEP A3) Create 'SeedPrimaryKeyLookup' (similar to 'DataSetRoot', which is created further down)
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   A3) Create 'SeedPrimaryKeyLookup' (similar to 'DataSetRoot', which is created further down)
+#-------------------------------------------------------------------------------
 #     - Create auxiliary data.frame containing data on 'Root subjects' by merging 'Seed' table with all 'Root' tables (in case 'Root' does not only consist of 'Seed')
 #     - Only select the features representing the 'RootPrimaryKey'
 #     - This is needed to be able to map 'Root' primary keys (like 'DiagnosisID') to a 'Seed' primary key (like 'PatientID') if it is missing in a table
@@ -386,11 +387,11 @@ RefineData <- function(SourceDataSet,
                               distinct()
 
 
-#===============================================================================
-#   STEP A4)  Handle missing and unknown features
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   A4)  Handle missing and unknown features
+#-------------------------------------------------------------------------------
 #     - If primary key for a table is missing, add running number
-#     - If 'Seed' key is missing, add it via join with DataSetRoot
+#     - If 'Seed' key is missing, add it via join with 'SeedPrimaryLookup'
 #     - If other feature is missing, add it as empty vector
 #     - Remove unknown existing features
 #-------------------------------------------------------------------------------
@@ -515,9 +516,9 @@ RefineData <- function(SourceDataSet,
                   map(\(CurrentFeatureExistenceHandling) CurrentFeatureExistenceHandling$Table)
 
 
-#===============================================================================
+#-------------------------------------------------------------------------------
 # Create list 'NonconformingRecords' containing empty data.frames with the same structure as the DataSet tables
-#===============================================================================
+#-------------------------------------------------------------------------------
 
   NonconformingRecords <- DataSet %>%
                               imap(function(Table, tablename) { Table %>% slice(0) }) %>%
@@ -528,6 +529,8 @@ RefineData <- function(SourceDataSet,
 #===============================================================================
 # STEP B)  Data Set Checks
 #===============================================================================
+#   1)  Check if each table's primary keys are unique
+#-------------------------------------------------------------------------------
 
   # Log report: New processing stage
   Report.Log <- Report.Log %>%
@@ -537,7 +540,8 @@ RefineData <- function(SourceDataSet,
                                     MessagePriority = 3,
                                     PrintMessage = TRUE))
 
-# Check if primary key features of data set tables contain only unique values
+#-------------------------------------------------------------------------------
+#   B1) Check if primary key features of data set tables contain only unique values
 #-------------------------------------------------------------------------------
 
   Check.PrimaryKeyUniqueness <- DataSet %>%
@@ -609,7 +613,7 @@ RefineData <- function(SourceDataSet,
 #===============================================================================
 # STEP C)  Primary Table Cleaning
 #===============================================================================
-#   1) Clean auxiliary data.frame 'DataSetRoot'
+#   1) Create and clean auxiliary data.frame 'DataSetRoot'
 #   2) Table cleaning with detection/removal of:
 #       - Records that are not linked to any data set root subject
 #       - Duplicate records
@@ -625,9 +629,9 @@ RefineData <- function(SourceDataSet,
                                     MessagePriority = 3,
                                     PrintMessage = TRUE))
 
-#===============================================================================
-#   STEP C1)  Create and Clean 'DataSetRoot'
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   C1)  Create and Clean 'DataSetRoot'
+#-------------------------------------------------------------------------------
 #     - Create 'DataSetRoot': An auxiliary data.frame containing data on 'Root subjects' by merging 'Seed' table with all 'Root' tables (in case 'Root' does not only consist of 'Seed')
 #     - Filter out any record that has missing values in features marked as required in meta data (thereby also removing 'rogue'/unlinked patient or diagnosis records because this way every patient needs to have at least one related diagnosis and vice versa)
 #     - Note: Setting 'PrimaryKeyIgnoredInRedundancyCheck' on FALSE is crucial (e.g. because different DiagnosisIDs of same patient and diagnosis can e.g. be related to different Histologies).
@@ -708,9 +712,9 @@ RefineData <- function(SourceDataSet,
                       distinct()
 
 
-#===============================================================================
-#   STEP C2)  Table Cleaning
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   C2)  Table Cleaning
+#-------------------------------------------------------------------------------
 #     - Looping through all tables in 'DataSet' to perform table cleaning
 #-------------------------------------------------------------------------------
 
@@ -996,7 +1000,7 @@ RefineData <- function(SourceDataSet,
 
 
 #===============================================================================
-# STEP E)  Data Harmonization
+#   STEP E)  Data Harmonization
 #===============================================================================
 #   The data harmonization process consists of the following steps:
 #     - Data remediation
@@ -1023,9 +1027,9 @@ RefineData <- function(SourceDataSet,
                                     MessagePriority = 3,
                                     PrintMessage = TRUE))
 
-#===============================================================================
-#   STEP E 1)  Conversion of all non-numeric and non-logical features into type character prior to definitive formatting
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E1)  Conversion of all non-numeric and non-logical features into type character prior to definitive formatting
+#-------------------------------------------------------------------------------
 
   # DataSet <- DataSet %>%
   #                 imap(function(Table, tablename)
@@ -1042,9 +1046,9 @@ RefineData <- function(SourceDataSet,
   #                                  })
 
 
-#===============================================================================
-#   STEP E 2)  Definition of tracked features and their sets of eligible values
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E2)  Definition of tracked features and their sets of eligible values
+#-------------------------------------------------------------------------------
 #     - Create meta data on eligible value sets of features to be tracked during Refinement process
 #     - Element object syntax: List of vectors
 #         - Vector names = Name of feature to be monitored during Refinement (Transformation)
@@ -1080,9 +1084,9 @@ RefineData <- function(SourceDataSet,
 
 
 
-#===============================================================================
-#   STEP E 3)  Track feature values of source data
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E3)  Track feature values of source data
+#-------------------------------------------------------------------------------
 #     - Get unique source data values and their frequencies for monitoring
 #     - Copy values of monitored features and mark them with TrackID that has correspondent in actually processed data.frames
 #-------------------------------------------------------------------------------
@@ -1126,9 +1130,9 @@ RefineData <- function(SourceDataSet,
 
 
 
-#===============================================================================
-#   STEP E 4)  Data Remediation
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E4)  Data Remediation
+#-------------------------------------------------------------------------------
 #     Step-wise approach incorporating the following methods (feature-specific selection and order defined by passed settings)
 #       - Transformative expressions
 #       - Dictionary look-up
@@ -1290,12 +1294,12 @@ RefineData <- function(SourceDataSet,
                                 list_rbind())
 
 
-#===============================================================================
-#   STEP E 5)  Track feature values after Remediation
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E5)  Track feature values after Remediation
+#-------------------------------------------------------------------------------
 
 # Map source data values to their remediated state to get transformation tracks
-#===============================================================================
+#-------------------------------------------------------------------------------
 
   # Internal guard condition: Make sure lists have exactly the same element names (in aligned order)
   stopifnot("Internal ERROR: Names of 'TransformationTracks', 'TrackingMetaData' and 'DataSet' must be exactly aligned." = (all(names(TransformationTracks) == names(DataSet)) && (all(names(TrackingMetaData) == names(DataSet)))))
@@ -1324,7 +1328,7 @@ RefineData <- function(SourceDataSet,
 
 
 # Get counts of all distinct values in remediated tables
-#===============================================================================
+#-------------------------------------------------------------------------------
 
   # Internal guard condition: Make sure two lists have exactly the same element names (aligned in order)
   stopifnot("Internal ERROR: Names of 'TrackingMetaData' and 'DataSet' must be exactly aligned." = (names(TrackingMetaData) == names(DataSet)))
@@ -1345,9 +1349,9 @@ RefineData <- function(SourceDataSet,
 
 
 
-#===============================================================================
-#   STEP E 6)  Data recoding
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E6)  Data recoding
+#-------------------------------------------------------------------------------
 #     - Recoding data using Freda::RecodeData() based on specifications in MetaData$Values
 #     - RecodeData() uses a dictionary in the form of a named vector to perform recoding on a target vector
 #-------------------------------------------------------------------------------
@@ -1423,12 +1427,12 @@ RefineData <- function(SourceDataSet,
                                 list_rbind())
 
 
-#===============================================================================
-#   STEP E 7)  Track feature values after Recoding
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E7)  Track feature values after Recoding
+#-------------------------------------------------------------------------------
 
 # Map source data values to their recoded state to get transformation tracks
-#===============================================================================
+#-------------------------------------------------------------------------------
 
   # Internal guard condition: Make sure lists have exactly the same element names (in aligned order)
   stopifnot("Internal ERROR: Names of 'TransformationTracks', 'TrackingMetaData' and 'DataSet' must be exactly aligned." = (all(names(TransformationTracks) == names(DataSet)) && (all(names(TrackingMetaData) == names(DataSet)))))
@@ -1458,7 +1462,7 @@ RefineData <- function(SourceDataSet,
 
 
 # Get counts of all distinct values in recoded data sets
-#===============================================================================
+#-------------------------------------------------------------------------------
 
   # Internal guard condition: Make sure two lists have exactly the same element names (aligned in order)
   stopifnot("Internal ERROR: Names of 'TrackingMetaData' and 'DataSet' must be exactly aligned." = (all(names(TrackingMetaData) == names(DataSet))))
@@ -1479,9 +1483,9 @@ RefineData <- function(SourceDataSet,
 
 
 
-#===============================================================================
-#   STEP E 8)  Finalize data remediation using Freda::FinalizeDataRemediation()
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E8)  Finalize data remediation using Freda::FinalizeDataRemediation()
+#-------------------------------------------------------------------------------
 #     - (Optional / Default) Exclusion of ineligible data (data that could not be transformed)
 #     - (Optional) Conversion to ordered factor
 #     - (Optional) Assignment of factor labels   <-- Conversion to factor is put off for now, 02/2024
@@ -1569,9 +1573,9 @@ RefineData <- function(SourceDataSet,
                                 list_rbind())
 
 
-#===============================================================================
-#   STEP E 9)  Data formatting
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E9)  Data formatting
+#-------------------------------------------------------------------------------
 #     - Format / Re-type data using Freda::FormatData() based on specifications in MetaData$Features
 #-------------------------------------------------------------------------------
 
@@ -1634,12 +1638,12 @@ RefineData <- function(SourceDataSet,
                                 list_rbind())
 
 
-#===============================================================================
-#   STEP E 10)  Track feature values after finalized Remediation
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E10)  Track feature values after finalized Remediation
+#-------------------------------------------------------------------------------
 
 # Map source data values to their finalized state to get transformation tracks
-#===============================================================================
+#-------------------------------------------------------------------------------
 
   # Internal guard condition: Make sure lists have exactly the same element names (in aligned order)
   stopifnot("Internal ERROR: Names of 'TransformationTracks', 'TrackingMetaData' and 'DataSet' must be exactly aligned." = (all(names(TransformationTracks) == names(DataSet)) && (all(names(TrackingMetaData) == names(DataSet)))))
@@ -1669,7 +1673,7 @@ RefineData <- function(SourceDataSet,
 
 
 # Get counts of all distinct values in finalized data sets
-#===============================================================================
+#-------------------------------------------------------------------------------
 
   # Internal guard condition: Make sure two lists have exactly the same element names (aligned in order)
   stopifnot("Internal ERROR: Names of 'TrackingMetaData' and 'DataSet' must be exactly aligned." = (all(names(TrackingMetaData) == names(DataSet))))
@@ -1690,12 +1694,12 @@ RefineData <- function(SourceDataSet,
 
 
 
-#===============================================================================
-#   STEP E 11)  Merge monitor objects into coherent summaries
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E11)  Merge monitor objects into coherent summaries
+#-------------------------------------------------------------------------------
 
 # Summarize Transformation Tracks
-#===============================================================================
+#-------------------------------------------------------------------------------
   TransformationTracks.Summaries <- pmap(.l = list(TransformationTracks,
                                                    TrackingMetaData,
                                                    names(TransformationTracks)),
@@ -1753,7 +1757,7 @@ RefineData <- function(SourceDataSet,
                                                                             -UnremediatedValues.Substitution)
 
                                                       # Add set of all eligible values regardless of occurrence to summary
-                                                      #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                      #-------------------------------------------------------------------
                                                       for (i in 1:length(TableTrackingMetaData))   # Loop through all monitored features of a table
                                                       {
                                                          AllEligibleValues <- tibble(Feature = names(TableTrackingMetaData)[i],
@@ -1767,7 +1771,7 @@ RefineData <- function(SourceDataSet,
 
                                                       # Filter out eligible values marked as not occurring if they actually occur
                                                       # Result: All eligible values are included in summary, regardless of occurrence
-                                                      #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                      #------------------------------------------------------------------------------
                                                       Summary <- Summary %>%
                                                                     group_by(Feature, Value.Source) %>%
                                                                         arrange(desc(IsOccurring), .by_group = TRUE) %>%
@@ -1785,7 +1789,7 @@ RefineData <- function(SourceDataSet,
 
 
 # Create detailed transformation monitors and reports on VALUE-LEVEL
-#===============================================================================
+#-------------------------------------------------------------------------------
 #   - Joining of info from transformation tracks and value counts
 #-------------------------------------------------------------------------------
 
@@ -2057,9 +2061,9 @@ RefineData <- function(SourceDataSet,
 
 
 
-#===============================================================================
-#   STEP E 12)  Perform data harmonization (remediation, recoding, formatting) on data.frames of non-conforming records (without tracking / reporting)
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   E12)  Perform data harmonization (remediation, recoding, formatting) on data.frames of non-conforming records (without tracking / reporting)
+#-------------------------------------------------------------------------------
 
   Report.Log <- Report.Log %>%
                     Log.Add(Log.New(ProcessingStage = "Data Harmonization",
@@ -2247,7 +2251,7 @@ RefineData <- function(SourceDataSet,
 
 
 #===============================================================================
-# STEP F)  Secondary Table Cleaning
+#   STEP F)  Secondary Table Cleaning
 #===============================================================================
 #   - Remove ineligible records that may have been introduced during processing
 #   - Same proceedings as in primary table cleaning (STEP C))
@@ -2451,11 +2455,11 @@ RefineData <- function(SourceDataSet,
 
 
 #===============================================================================
-# STEP G)  RECORD SUBSUMPTION (Find table records that can be considered redundant if they provide no additional informational value compared to a previous record)
+#   STEP G)  RECORD SUBSUMPTION (Find table records that can be considered redundant if they provide no additional informational value compared to a previous record)
 #===============================================================================
-# 1)  Process data set root tables first, since other tables hold primary key
-#     Any Root subject keys that are removed due to redundancy need to be replaced in dependent tables.
-# 2)  Proceed with all other tables (excluding Seed table)
+#   1)  Process data set root tables first, since other tables hold primary key
+#       Any Root subject keys that are removed due to redundancy need to be replaced in dependent tables.
+#   2)  Proceed with all other tables (excluding Seed table)
 #-------------------------------------------------------------------------------
 
   # Log: New processing stage

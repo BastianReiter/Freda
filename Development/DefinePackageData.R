@@ -62,42 +62,47 @@ use_data(FredaColors, overwrite = TRUE)
 
 MakePrivacyProfile <- function(NThreshold = 5,
                                FilterTable.MinN = 5,
+                               GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = NA,
+                               GetReportingObject.AllowedObjectNames = NULL,
                                GetTestData.Enable = FALSE,
-                               GetTestData.Mode = NA,
                                GetTestData.MaxSampleSize = NA,
-                               GetReportingObject.AllowedObjectNames = NULL)
+                               GetTestData.Mode = NA)
 {
     list(NThreshold = NThreshold,
          FilterTable.MinN = FilterTable.MinN,
+         GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = GetFrequencyTable.Threshold.ProportionUniqueValuesToRows,
+         GetReportingObject.AllowedObjectNames = GetReportingObject.AllowedObjectNames,
          GetTestData.Enable = GetTestData.Enable,
-         GetTestData.Mode = GetTestData.Mode,
          GetTestData.MaxSampleSize = GetTestData.MaxSampleSize,
-         GetReportingObject.AllowedObjectNames = GetReportingObject.AllowedObjectNames)
+         GetTestData.Mode = GetTestData.Mode)
 }
 
 Set.PrivacyProfiles <- list("Development" = MakePrivacyProfile(NThreshold = NA,
                                                                FilterTable.MinN = NA,
+                                                               GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = NA,
+                                                               GetReportingObject.AllowedObjectNames = NULL,
                                                                GetTestData.Enable = TRUE,
-                                                               GetTestData.Mode = "ColumnsConnected",
                                                                GetTestData.MaxSampleSize = NA,
-                                                               GetReportingObject.AllowedObjectNames = NULL),
+                                                               GetTestData.Mode = "ColumnsConnected"),
                             "Loose" = MakePrivacyProfile(NThreshold = 10,
                                                          FilterTable.MinN = 5,
+                                                         GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = 0.05,
+                                                         GetReportingObject.AllowedObjectNames = NULL,
                                                          GetTestData.Enable = TRUE,
-                                                         GetTestData.Mode = "ColumnsDisconnected",
                                                          GetTestData.MaxSampleSize = 10,
-                                                         GetReportingObject.AllowedObjectNames = NULL),
+                                                         GetTestData.Mode = "ColumnsDisconnected"),
                             "Strict" = MakePrivacyProfile(NThreshold = 5,
                                                           FilterTable.MinN = 5,
+                                                          GetFrequencyTable.Threshold.ProportionUniqueValuesToRows = 0.1,
+                                                          GetReportingObject.AllowedObjectNames = NULL,
                                                           GetTestData.Enable = FALSE,
-                                                          GetTestData.Mode = NA,
                                                           GetTestData.MaxSampleSize = NA,
-                                                          GetReportingObject.AllowedObjectNames = NULL))
+                                                          GetTestData.Mode = NA))
 
 # Save data in .rda-file and make it part of package
-use_data(Set.PrivacyProfiles, overwrite = TRUE)
+usethis::use_data(Set.PrivacyProfiles, overwrite = TRUE)
 
 Set.PrivacyProfile.Chosen <- "Loose"
-use_data(Set.PrivacyProfile.Chosen, overwrite = TRUE)
+usethis::use_data(Set.PrivacyProfile.Chosen, overwrite = TRUE)
 
 

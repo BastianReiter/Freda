@@ -8,6 +8,7 @@
 #'
 #' @param SourceDataSet \code{list} of \code{data.frames} - Source Data Set
 #' @param FREDAModule \code{list} - A FREDA module containing meta data and processing settings
+#' @param RecodeTableNames \code{logical} - Indicating whether table names should be recoded from 'source' to 'refined' table names according to FREDAModule-specific meta data
 #' @param FeatureNames.Dictionary Optional \code{list} containing dictionary data for source feature name harmonization (Form: \code{list(Department = c(FAB = "Fachabteilung"))})
 #' @param FeatureNames.FuzzyStringMatching.Run \code{logical} - Whether to use fuzzy string matching to harmonize source feature names
 #' @param FeatureNames.FuzzyStringMatching.PreferredMethod \code{logical} - Selects the method \code{stringdist()} uses (see \code{stringdist} documentation) - Default: 'jw'
@@ -33,6 +34,7 @@
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 PrepareSourceData <- function(SourceDataSet,
                               FREDAModule,
+                              RecodeTableNames = TRUE,
                               FeatureNames.Dictionary = list(),
                               FeatureNames.FuzzyStringMatching.Run = FALSE,
                               FeatureNames.FuzzyStringMatching.PreferredMethod = "jw",
@@ -83,12 +85,13 @@ PrepareSourceData <- function(SourceDataSet,
 #===============================================================================
 # - OVERVIEW -
 #===============================================================================
-#   A)  Optionally add ID feature
-#   B)  Try to harmonize source feature names
-#   C)  Optionally recode feature names according to feature meta data
-#   D)  Optionally convert features to character type
-#   E)  Optionally convert date features to Date type
-#   F)  Optionally convert date features to POSIXct type
+#   A)  Optionally recode table names
+#   B)  Optionally add ID feature
+#   C)  Try to harmonize source feature names
+#   D)  Optionally recode feature names according to feature meta data
+#   E)  Optionally convert features to character type
+#   F)  Optionally convert date features to Date type
+#   G)  Optionally convert date features to POSIXct type
 #-------------------------------------------------------------------------------
 
   # Initiate output messaging object
@@ -96,6 +99,27 @@ PrepareSourceData <- function(SourceDataSet,
 
   # Save a 'backup' of the input data set (this will be part of output so changes to feature names can be tracked)
   OriginalSourceDataSet <- SourceDataSet
+
+
+# A) Rename source data tables according to meta data in FREDAModule
+#-------------------------------------------------------------------------------
+
+# TO DO: Print messages, account for heterogenous source table names
+
+  if (RecodeTableNames == TRUE)
+  {
+      # Create table name lookup vector from FREDAModule meta data
+      TableNameLookup <- FREDAModule$MetaData$Tables %>%
+                              select(TableName.Source,
+                                     TableName.Refined) %>%
+                              tibble::deframe()
+
+      # Rename tables
+      names(SourceDataSet) <- if_else(is.na(TableNameLookup[names(SourceDataSet)]),
+                                      names(SourceDataSet),
+                                      TableNameLookup[names(SourceDataSet)])
+  }
+
 
 
 # Performing preparatory operations
@@ -107,7 +131,7 @@ PrepareSourceData <- function(SourceDataSet,
                             CurrentMessages <- character()
 
                             #---------------------------------------------------
-                            # A) Optionally add ID feature (running number) to Table
+                            # B) Optionally add ID feature (running number) to Table
                             #---------------------------------------------------
                             if (AddIDFeature.Do == TRUE)
                             {
@@ -124,7 +148,7 @@ PrepareSourceData <- function(SourceDataSet,
 
 
                             #---------------------------------------------------
-                            # B) Try to harmonize SOURCE feature names using fuzzy string matching and dictionary data
+                            # C) Try to harmonize SOURCE feature names using fuzzy string matching and dictionary data
                             #---------------------------------------------------
 
                             # Get expected feature names from FREDAModule-specific meta data
@@ -159,7 +183,7 @@ PrepareSourceData <- function(SourceDataSet,
 
 
                             #---------------------------------------------------
-                            # C) Optionally change feature names according to FREDAModule meta data (FeatureName.Source -> FeatureName.Refined)
+                            # D) Optionally recode feature names according to FREDAModule meta data (FeatureName.Source -> FeatureName.Refined)
                             #---------------------------------------------------
 
                             # Initiate 'RefinedFeatureNames'
@@ -207,13 +231,13 @@ PrepareSourceData <- function(SourceDataSet,
                                                    Harmonized = HarmonizedFeatureNames,
                                                    Refined = RefinedFeatureNames,
                                                    ChosenSourceName = case_when(IsEligible.Original == FALSE ~ Harmonized,
-                                                                             .default = Original),
+                                                                                .default = Original),
                                                    IsEligible.ChosenSourceName = (ChosenSourceName %in% EligibleFeatureNames),
                                                    HasChangedSourceName = !(Original == ChosenSourceName))
 
                             # Obtain changed feature names for messaging
                             ChangedSourceNames <- FeatureNames %>%
-                                                    filter(HasChangedSourceName == TRUE)
+                                                      filter(HasChangedSourceName == TRUE)
 
                             if (length(ChangedSourceNames) == 0 || nrow(ChangedSourceNames) == 0)
                             {
@@ -264,7 +288,7 @@ PrepareSourceData <- function(SourceDataSet,
 
 
                             #---------------------------------------------------
-                            # D) Optionally convert features to character type
+                            # E) Optionally convert features to character type
                             #---------------------------------------------------
 
                             if (Conversion.IntoCharacter == "All")
@@ -303,7 +327,7 @@ PrepareSourceData <- function(SourceDataSet,
 
 
                             #---------------------------------------------------
-                            # E) Optionally convert date features (or character features containing date data) into Date features
+                            # F) Optionally convert date features (or character features containing date data) into Date features
                             #---------------------------------------------------
 
                             # Get date feature names from FREDAModule meta data
@@ -361,7 +385,7 @@ PrepareSourceData <- function(SourceDataSet,
 
 
                             #---------------------------------------------------
-                            # F) Optionally convert datetime features (or character features containing datetime data) into POSIXct
+                            # G) Optionally convert datetime features (or character features containing datetime data) into POSIXct
                             #---------------------------------------------------
 
                             # Get datetime feature names from FREDAModule meta data

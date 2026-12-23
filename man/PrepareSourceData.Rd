@@ -7,6 +7,7 @@
 PrepareSourceData(
   SourceDataSet,
   FREDAModule,
+  RecodeTableNames = TRUE,
   FeatureNames.Dictionary = list(),
   FeatureNames.FuzzyStringMatching.Run = FALSE,
   FeatureNames.FuzzyStringMatching.PreferredMethod = "jw",
@@ -26,6 +27,8 @@ PrepareSourceData(
 \item{SourceDataSet}{\code{list} of \code{data.frames} - Source Data Set}
 
 \item{FREDAModule}{\code{list} - A FREDA module containing meta data and processing settings}
+
+\item{RecodeTableNames}{\code{logical} - Indicating whether table names should be recoded from 'source' to 'refined' table names according to FREDAModule-specific meta data}
 
 \item{FeatureNames.Dictionary}{Optional \code{list} containing dictionary data for source feature name harmonization (Form: \code{list(Department = c(FAB = "Fachabteilung"))})}
 
